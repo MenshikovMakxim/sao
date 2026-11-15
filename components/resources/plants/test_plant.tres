@@ -1,15 +1,23 @@
 [gd_resource type="Resource" script_class="PlantData" format=3 uid="uid://d0eqhrj5r34dl"]
 
 [ext_resource type="Script" uid="uid://bt0oblu0ragbg" path="res://components/resources/plants/plant_data.gd" id="1_plant"]
-[ext_resource type="PackedScene" uid="uid://bvpitqbb5x1cg" path="res://characters/plants/shooter.glb" id="2_eauhv"]
-[ext_resource type="Resource" uid="uid://bol8ka0eksuha" path="res://components/resources/projectiles/standart_pea.tres" id="3_pea"]
+[ext_resource type="PackedScene" uid="uid://q2v6ra3r5rnc" path="res://characters/plants/tscn/shooter.tscn" id="2_model"]
+[ext_resource type="Script" uid="uid://bhvigg0pwjtwy" path="res://components/resources/behaviors/ranged_attack_config.gd" id="3_ranged_cfg"]
+[ext_resource type="Script" uid="uid://ikt28haatvls" path="res://components/resources/behaviors/plant_behavior_config.gd" id="4_base_cfg"]
+[ext_resource type="Resource" uid="uid://bol8ka0eksuha" path="res://components/resources/projectiles/standart_pea.tres" id="5_pea"]
+[ext_resource type="Script" uid="uid://cq3kufig12psh" path="res://components/behaviors/ranged_attack_behavior.gd" id="6_behavior"]
+
+[sub_resource type="Resource" id="Resource_ranged"]
+script = ExtResource("3_ranged_cfg")
+rate = 2.0
+fire_time_ratio = 0.55
+range = 6
+projectile_data = ExtResource("5_pea")
+behavior_script = ExtResource("6_behavior")
 
 [resource]
 script = ExtResource("1_plant")
 id = "test_plant"
 display_name = "Тестова Рослина"
-attack_type = 1
-attack_rate = 3.5
-attack_range = 9
-visual_model = ExtResource("2_eauhv")
-projectile_data = ExtResource("3_pea")
+visual_model = ExtResource("2_model")
+behaviors = Array[ExtResource("4_base_cfg")]([SubResource("Resource_ranged")])

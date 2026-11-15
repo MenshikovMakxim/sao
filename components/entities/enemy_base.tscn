@@ -1,7 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://components/entities/enemy_base.gd" id="1_enemy"]
-[ext_resource type="Script" path="res://components/health_component.gd" id="2_health"]
+[ext_resource type="Script" uid="uid://cgc0tyw5eht8e" path="res://components/entities/enemy_base.gd" id="1_enemy"]
+[ext_resource type="Script" uid="uid://bm0p4epo1lu2w" path="res://components/services/health_component.gd" id="2_health"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_enemy"]
 albedo_color = Color(0.6, 0.1, 0.1, 1)

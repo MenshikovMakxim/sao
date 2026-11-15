@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://q2v6ra3r5rnc"]
+
+[ext_resource type="PackedScene" uid="uid://bvpitqbb5x1cg" path="res://characters/plants/glb/shooter.glb" id="1_nutu2"]
+
+[node name="shooter" unique_id=976672610 instance=ExtResource("1_nutu2")]
+
+[node name="Skeleton3D" parent="Armature_003" parent_id_path=PackedInt32Array(182716698) index="0" unique_id=703513637]
+bones/0/rotation = Quaternion(-0.12238205, 0.035026804, 0.15675484, 0.9793996)
+bones/1/rotation = Quaternion(0.016536104, -0.022690807, 0.07001309, 0.99715096)
+bones/2/rotation = Quaternion(0.04426098, 0.0028259018, 0.026761979, 0.9986575)
+bones/3/rotation = Quaternion(0.094031654, 0.004571989, -0.029852785, 0.99511105)
+bones/4/rotation = Quaternion(0.06589924, -0.014399191, -0.16484885, 0.9840096)
+bones/5/rotation = Quaternion(0.10016938, -0.010446798, -0.26551825, 0.95883113)
+bones/6/rotation = Quaternion(0.019092562, -0.020651523, -0.28072685, 0.95937556)
+bones/7/rotation = Quaternion(0.060438972, 0.04837248, -0.14104916, 0.9869714)
+
+[node name="Marker3D" type="Marker3D" parent="." index="2" unique_id=1307060745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1413308, 0.2371761, 0.022343375)

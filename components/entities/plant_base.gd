@@ -1,49 +1,71 @@
 extends Node3D
 class_name PlantBase
 
-@onready var health := $HealthComponent
-@onready var ranged_attack := $RangedAttackComponent
-@onready var visual_slot := $VisualSlot
-@onready var state_machine: StateMachine = $StateMashine
+const DEATH_ANIMATION := "death"
 
-signal attack_fired(plant: PlantBase, spawn_pos: Vector3, dir: Vector2i)
+@onready var visual_slot: VisualSlot = $VisualSlot
+@onready var health: HealthComponent = $HealthComponent
 
-var _data: PlantData
-var data: PlantData:
-	get:
-		return _data
-var _target_checker:  Callable
-var attack_data: Dictionary 
+var data: PlantData
+var world_api: PlantWorldAPI
 
-func _ready() -> void:
-	state_machine.actor = self
+var _behaviors: Array[PlantBehavior] = []
+var _is_dying: bool = false
 
-## Setup basic properties 
-func setup(data: PlantData, target_checker: Callable):
-	self._data = data
-	self._target_checker = target_checker
-	_setup_data()
+## Ініціалізує рослину даними, здоров'ям, моделлю та модулями поведінки.
+func initialize(p_data: PlantData, p_api: PlantWorldAPI) -> void:
+	data = p_data
+	world_api = p_api
 
-## Setup properties from self resource
-func _setup_data() -> void:
 	if health:
-		health.set_max_hp(_data.max_health)
-		health.died.connect(_on_death)
+		health.set_max_hp(data.max_health)
+		if not health.died.is_connected(_on_died):
+			health.died.connect(_on_died)
 
-	if ranged_attack:
-		attack_data["type"] = _data.attack_type
-		attack_data["rate"] = _data.attack_rate
-		attack_data["range"] = _data.attack_range
-		ranged_attack.setup()
+	if visual_slot and data.visual_model:
+		visual_slot.load_model(data.visual_model)
+		visual_slot.play_animation("Idle")
 
-	if _data.visual_model != null:
-		visual_slot.load_model(_data.visual_model)
+	for behavior_config in data.behaviors:
+		if behavior_config == null:
+			continue
 
+		var behavior := behavior_config.create_behavior()
+		if behavior == null:
+			continue
+
+		add_child(behavior)
+		behavior.setup(self, world_api, behavior_config)
+		_behaviors.append(behavior)
+
+## Повертає true, якщо хоч одна поведінка бачить ціль.
 func has_target() -> bool:
-	if not _target_checker.is_valid():
-		return false
+	for behavior in _behaviors:
+		if behavior.has_target():
+			return true
+	return false
 
-	return _target_checker.call()
+## Передає всім поведінкам команду увімкнути або вимкнути активну фазу.
+func set_attacking(active: bool) -> void:
+	for behavior in _behaviors:
+		behavior.set_active(active)
 
-func _on_death():
-	state_machine.change_state(Types.States.DEAD)
+## Обробляє смерть: зупиняє поведінки, звільняє клітинку та програє анімацію.
+func _on_died() -> void:
+	if _is_dying:
+		return
+	_is_dying = true
+
+	for behavior in _behaviors:
+		behavior.set_active(false)
+
+	if world_api and world_api.destroy_self.is_valid():
+		world_api.destroy_self.call()
+
+	if visual_slot:
+		var death_length := visual_slot.get_animation_length(DEATH_ANIMATION)
+		if death_length > 0.0:
+			visual_slot.play_animation(DEATH_ANIMATION)
+			await get_tree().create_timer(death_length).timeout
+
+	queue_free()

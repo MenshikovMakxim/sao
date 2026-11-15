@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c5p443m8wefej"]
 
-[ext_resource type="PackedScene" uid="uid://wgljy7c7su8p" path="res://core/board.tscn" id="1_ig7tw"]
-[ext_resource type="PackedScene" uid="uid://5yrxyxnpuk3m" path="res://core/DebugPlayer.tscn" id="2_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://wgljy7c7su8p" path="res://core/board/board.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://5yrxyxnpuk3m" path="res://core/player/DebugPlayer.tscn" id="2_0xm2m"]
 
 [sub_resource type="Environment" id="Environment_v2ds7"]
 background_mode = 2
