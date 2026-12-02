@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://b42218djku3kg" path="res://characters/enemies/glb/Ork.glb" id="1_ork"]
+
+[node name="Ork" type="Node3D"]
+transform = Transform3D(0, 0, -0.12, 0, 0.12, 0, 0.12, 0, 0, 0, 0, 0)
+
+[node name="Model" parent="." instance=ExtResource("1_ork")]

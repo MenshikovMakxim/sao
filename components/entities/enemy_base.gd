@@ -1,125 +1,208 @@
 extends Node3D
 class_name EnemyBase
 
+const MOVE_DIRECTION := Vector2i(-1, 0)
+const WALK_ANIMATION := "Walk"
+const DEATH_ANIMATIONS := ["Dead", "Death"]
+const SINK_DURATION := 0.5
+const SINK_DEPTH := 1.5
 
 @onready var visual_slot: VisualSlot = $VisualSlot
-@onready var health_component: HealthComponent = $HealthComponent
+@onready var health: HealthComponent = $HealthComponent
+@onready var fallback_mesh: MeshInstance3D = get_node_or_null("MeshInstance3D")
 
 var data: EnemyData
-var api: EnemyWorldAPI
-var current_state: Types.States = Types.States.MOVING
-var current_coords: Vector2i = Vector2i(-1, -1)
-var move_dir: Vector2i = Vector2i(-1, 0) # Рух справа наліво по столу
+var world: EnemyWorldAPI
+var cell: Vector2i = Vector2i(-1, -1)
+var combat_layer: Types.CombatLayer = Types.CombatLayer.GROUND
+var movement_locked: bool = false
 
-var _attack_timer: float = 0.0
-var _target_plant: PlantBase = null
+var _behaviors: Array[EnemyBehavior] = []
+var _target_cell: Vector2i = Vector2i(-1, -1)
+var _target_position: Vector3
+var _registered: bool = false
+var _is_dying: bool = false
 
-func initialize(p_data: EnemyData, start_pos: Vector3, p_api: EnemyWorldAPI) -> void:
+## Ініціалізує ворога даними, здоров'ям, моделлю, позицією та поведінками.
+func initialize(p_data: EnemyData, p_world: EnemyWorldAPI, start_cell: Vector2i) -> void:
 	data = p_data
-	api = p_api
-	
-	# Ставимо на позицію з урахуванням висоти польоту (0 для землі, >0 для повітря)
-	global_position = start_pos + Vector3(0.0, data.height_offset, 0.0)
-	
-	if health_component:
-		health_component.setup(data.max_health)
-		health_component.died.connect(_on_died)
-		
+	world = p_world
+	cell = start_cell
+	combat_layer = data.combat_layer
+
+	add_to_group("enemies")
+
+	if health:
+		health.set_max_hp(data.max_health)
+		if not health.died.is_connected(_on_died):
+			health.died.connect(_on_died)
+
 	if visual_slot and data.visual_model:
+		if fallback_mesh:
+			fallback_mesh.visible = false
 		visual_slot.load_model(data.visual_model)
-		visual_slot.play_animation("Walk") # Або "Fly" — можна назвати універсально "Move"
-		
-	_sync_board_cell()
+		visual_slot.play_animation(WALK_ANIMATION)
 
-func _process(delta: float) -> void:
-	if current_state == Types.States.DEAD or data == null:
+	global_position = _get_cell_position(cell)
+
+	_register_in_cell(cell)
+
+	for behavior_config in data.behaviors:
+		if behavior_config == null:
+			continue
+
+		var behavior := behavior_config.create_behavior()
+		if behavior == null:
+			continue
+
+		add_child(behavior)
+		behavior.setup(self, world, behavior_config)
+		_behaviors.append(behavior)
+
+	_advance_target()
+
+## Рухає ворога до центру наступної клітинки, якщо рух не заблоковано.
+func _physics_process(delta: float) -> void:
+	if _is_dying or movement_locked or data == null:
 		return
-		
-	match current_state:
-		Types.States.MOVING:
-			_process_move(delta)
-		Types.States.ATTACK:
-			_process_attack(delta)
 
-func _process_move(delta: float) -> void:
-	# 1. Рухаємося вперед у локальних координатах столу
-	global_position += Vector3(move_dir.x, 0.0, move_dir.y) * data.move_speed * delta
-	_sync_board_cell()
-	
-	# 2. Перевіряємо, чи є ціль на поточній клітинці
-	var plant = api.get_plant_at.call(current_coords) as PlantBase
-	if is_instance_valid(plant):
-		# Якщо це камікадзе, який дійшов до цілі — підриваємося одразу!
-		if data.kamikaze_config != null and data.kamikaze_config.forward_cell_offset == 0:
-			_trigger_kamikaze(current_coords)
-		# Якщо це звичайний наземний ворог — зупиняємось і починаємо їсти
-		elif data.combat_layer == Types.CombatLayer.GROUND:
-			_target_plant = plant
-			_enter_attack_state()
-		# Летючий камікадзе, якщо не збитий, може пролетіти над низькою рослиною або атакувати високу
-
-func _enter_attack_state() -> void:
-	current_state = Types.States.ATTACK
-	_attack_timer = 0.0
-	if visual_slot:
-		visual_slot.play_animation("Attack")
-
-func _process_attack(delta: float) -> void:
-	if not is_instance_valid(_target_plant):
-		# Рослину з'їли або знищили — йдемо далі
-		current_state = Types.States.MOVING
-		if visual_slot:
-			visual_slot.play_animation("Walk")
+	var to_target := _target_position - global_position
+	var distance := to_target.length()
+	if distance <= 0.001:
+		_reach_target()
 		return
-		
-	_attack_timer += delta
-	if _attack_timer >= data.attack_rate:
-		_attack_timer = 0.0
-		_target_plant.health_component.take_damage(data.damage)
 
-## Синхронізує положення ворога в масивах ground_enemies / air_enemies клітинки BoardCell
-func _sync_board_cell() -> void:
-	var new_coords = api.get_cell_from_world.call(global_position)
-	if new_coords != current_coords:
-		api.update_cell_registration.call(current_coords, new_coords, data.combat_layer)
-		current_coords = new_coords
-
-func _on_died() -> void:
-	if current_state == Types.States.DEAD:
-		return
-	current_state = Types.States.DEAD
-	
-	# Одразу виписуємо ворога зі списку живих цілей на клітинці, щоб рослини перестали по ньому стріляти
-	api.update_cell_registration.call(current_coords, Vector2i(-1, -1), data.combat_layer)
-	
-	# Якщо це камікадзе — запускаємо падіння на наступну клітинку та вибух
-	if data.kamikaze_config != null:
-		await _trigger_kamikaze(current_coords)
+	var step := data.move_speed * delta
+	if step >= distance:
+		global_position = _target_position
+		_reach_target()
 	else:
-		# Звичайна смерть піхотинця
-		if visual_slot:
-			visual_slot.play_animation("Death")
-			await get_tree().create_timer(0.6).timeout
-		queue_free()
+		global_position += to_target / distance * step
 
-func _trigger_kamikaze(from_coords: Vector2i) -> void:
-	current_state = Types.States.DEAD
-	var cfg = data.kamikaze_config
-	var impact_coords = from_coords + (move_dir * cfg.forward_cell_offset)
-	var target_pos = api.get_cell_world_pos.call(impact_coords)
-	
-	# Якщо уламки летять за межі столу
-	if target_pos == Vector3.INF:
-		queue_free()
-		return
-		
-	# Падіння з повітря по інерції на наступну клітинку
-	if cfg.fall_duration > 0.0:
-		var tween = create_tween().set_parallel(true)
-		tween.tween_property(self, "global_position", target_pos, cfg.fall_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tween.tween_property(self, "rotation:z", rotation.z + PI * 1.5, cfg.fall_duration)
-		await tween.finished
-		
-	# Вибух по площі (friendly fire по всіх на клітинці!)
-	api.detonate_at.call(impact_coords, cfg.explosion_radius, cfg.damage, cfg.hit_air_targets)
+## Блокує або розблоковує рух ворога.
+func set_movement_locked(value: bool) -> void:
+	movement_locked = value
+
+## Повертає рослину в поточній клітинці ворога або null.
+func get_plant_in_cell() -> PlantBase:
+	if world == null or not world.get_plant_at.is_valid():
+		return null
+	return world.get_plant_at.call(cell)
+
+## Повертає рослину в поточній або наступній клітинці перед ворогом.
+func get_plant_ahead() -> PlantBase:
+	var current_plant := get_plant_in_cell()
+	if is_instance_valid(current_plant):
+		return current_plant
+
+	if world == null or not world.get_plant_at.is_valid():
+		return null
+
+	var next_plant: PlantBase = world.get_plant_at.call(cell + MOVE_DIRECTION)
+	return next_plant if is_instance_valid(next_plant) else null
+
+## Знімає ворога з поточної клітинки дошки (наприклад, перед вибухом).
+func unregister_from_cell() -> void:
+	_unregister()
+
+## Остаточно прибирає ворога з дошки та знищує вузол.
+func finalize_death() -> void:
+	_is_dying = true
+	_unregister()
 	queue_free()
+
+## Запускає доступну анімацію смерті та повертає її тривалість.
+func play_death_animation() -> float:
+	if visual_slot == null:
+		return 0.0
+
+	for anim_name in DEATH_ANIMATIONS:
+		var length := visual_slot.get_animation_length(anim_name)
+		if length > 0.0:
+			visual_slot.play_animation(anim_name, true)
+			return length
+
+	return 0.0
+
+## Обробляє смерть: зупиняє рух і передає її поведінкам.
+func _on_died() -> void:
+	if _is_dying:
+		return
+
+	_is_dying = true
+	movement_locked = true
+	_unregister()
+
+	for behavior in _behaviors:
+		if behavior.on_death():
+			return
+
+	var death_length := play_death_animation()
+	if death_length > 0.0:
+		await get_tree().create_timer(death_length).timeout
+
+	await _sink_through_board()
+	queue_free()
+
+## Провалює ворога крізь дошку перед остаточним очищенням.
+func _sink_through_board() -> void:
+	var target_position := global_position - Vector3.UP * SINK_DEPTH
+	var tween := create_tween()
+	tween.tween_property(self, "global_position", target_position, SINK_DURATION) \
+		.set_trans(Tween.TRANS_QUAD) \
+		.set_ease(Tween.EASE_IN)
+	await tween.finished
+
+## Фіксує досягнення центру цільової клітинки та обирає наступну.
+func _reach_target() -> void:
+	var previous_cell := cell
+	cell = _target_cell
+	if cell != previous_cell:
+		_update_registration(previous_cell, cell)
+
+	_advance_target()
+
+## Визначає наступну клітинку руху або завершує шлях на краю дошки.
+func _advance_target() -> void:
+	var next_cell := cell + MOVE_DIRECTION
+
+	if world == null or not world.is_valid_cell.is_valid() or not world.is_valid_cell.call(next_cell):
+		finalize_death()
+		return
+
+	_target_cell = next_cell
+	_target_position = _get_cell_position(next_cell)
+
+## Повертає світову позицію центру клітинки з урахуванням висоти ешелону.
+func _get_cell_position(coords: Vector2i) -> Vector3:
+	if world == null or not world.get_cell_world_pos.is_valid():
+		return global_position
+
+	var base_position: Vector3 = world.get_cell_world_pos.call(coords)
+	return base_position + Vector3.UP * data.height_offset
+
+## Реєструє ворога в початковій клітинці.
+func _register_in_cell(coords: Vector2i) -> void:
+	if world == null or not world.update_cell_registration.is_valid():
+		return
+
+	_registered = true
+	world.update_cell_registration.call(coords, coords, combat_layer)
+
+## Оновлює реєстрацію ворога при переході між клітинками.
+func _update_registration(old_coords: Vector2i, new_coords: Vector2i) -> void:
+	if world == null or not world.update_cell_registration.is_valid():
+		return
+
+	_registered = true
+	world.update_cell_registration.call(old_coords, new_coords, combat_layer)
+
+## Знімає ворога з клітинки дошки.
+func _unregister() -> void:
+	if not _registered or world == null:
+		return
+	if not world.update_cell_registration.is_valid():
+		return
+
+	_registered = false
+	world.update_cell_registration.call(cell, Vector2i(-1, -1), combat_layer)

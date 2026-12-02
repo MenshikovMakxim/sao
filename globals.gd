@@ -26,3 +26,18 @@ func get_plant(id: String) -> PlantData:
 		return plants_db[id]
 	printerr("Помилка: Рослину '", id, "' не знайдено в базі!")
 	return null
+
+# ==========================================
+# РЕЄСТР ВОРОГІВ
+# ==========================================
+var enemies_db: Dictionary = {
+	"test_ground_enemy": preload("res://components/resources/enemies/test_ground_enemy.tres"),
+	"test_flying_enemy": preload("res://components/resources/enemies/test_flying_enemy.tres"),
+}
+
+## Повертає дані ворога за id або null, якщо його не знайдено.
+func get_enemy(id: String) -> EnemyData:
+	if enemies_db.has(id):
+		return enemies_db[id]
+	printerr("Помилка: Ворога '", id, "' не знайдено в базі!")
+	return null

@@ -8,10 +8,12 @@ signal resource_generated(world_pos: Vector3, amount: int)
 @onready var enemy_spawner: EnemySpawner = $Enemies
 @onready var proj_manager: ProjectileManager = $ProjectileManager
 
-## Підключає менеджер снарядів і будує сітку за трансформацією дошки.
+## Підключає менеджери, будує сітку та запускає автоматичні хвилі ворогів.
 func _ready() -> void:
 	proj_manager.board = self
 	data.initialize_grid(global_transform)
+	enemy_spawner.setup(self)
+	enemy_spawner.start_level()
 
 ## Чи порожня клітинка (без рослини та наземних ворогів).
 func is_cell_empty(coords: Vector2i) -> bool:
@@ -39,11 +41,16 @@ func try_planting(coords: Vector2i, seed_id: String) -> bool:
 	cell.plant(new_plant)
 	return true
 
-## Спавнить ворога в заданій клітинці та повертає успіх операції.
-func try_spawning_enemy(coords: Vector2i) -> bool:
+## Спавнить ворога заданого типу в клітинці та повертає успіх операції.
+func try_spawning_enemy(coords: Vector2i, enemy_id: String) -> bool:
 	if not data.is_valid_coords(coords):
 		return false
-	return enemy_spawner.spawn(self, coords) != null
+
+	var enemy_data := Globals.get_enemy(enemy_id)
+	if enemy_data == null:
+		return false
+
+	return enemy_spawner.spawn_enemy(coords, enemy_data) != null
 
 ## Переводить світову позицію в координати клітинки дошки.
 func get_cell_from_global(global_pos: Vector3) -> Vector2i:
@@ -76,6 +83,56 @@ func _create_api_for_cell(cell: BoardCell) -> PlantWorldAPI:
 		cell.planted_unit = null
 
 	return api
+
+## Створює контракт EnemyWorldAPI, прив'язаний до конкретного ворога.
+func create_api_for_enemy(enemy: EnemyBase) -> EnemyWorldAPI:
+	var api = EnemyWorldAPI.new()
+
+	api.update_cell_registration = func(old_coords: Vector2i, new_coords: Vector2i, layer: Types.CombatLayer) -> void:
+		var new_cell = data.get_cell(new_coords)
+		if new_cell:
+			new_cell.add_enemy(enemy, layer)
+		if old_coords != new_coords:
+			var old_cell = data.get_cell(old_coords)
+			if old_cell:
+				old_cell.remove_enemy(enemy, layer)
+
+	api.get_cell_from_world = func(world_pos: Vector3) -> Vector2i:
+		return data.get_coords_from_world(world_pos, global_transform)
+
+	api.get_plant_at = func(coords: Vector2i) -> PlantBase:
+		var cell = data.get_cell(coords)
+		if cell == null or not cell.is_occupied_by_plant():
+			return null
+		return cell.planted_unit
+
+	api.detonate_at = func(coords: Vector2i, radius: int, damage: float, hit_air: bool) -> void:
+		_detonate_at(coords, radius, damage, hit_air)
+
+	api.get_cell_world_pos = func(coords: Vector2i) -> Vector3:
+		var cell = data.get_cell(coords)
+		return cell.world_position if cell else global_position
+
+	api.is_valid_cell = func(coords: Vector2i) -> bool:
+		return data.is_valid_coords(coords)
+
+	return api
+
+## Наносить шкоду від вибуху рослинам і, за потреби, повітряним ворогам.
+func _detonate_at(coords: Vector2i, radius: int, damage: float, hit_air: bool) -> void:
+	for cell in data.get_cells_in_radius(coords, maxi(radius, 0)):
+		var plant := cell.planted_unit
+		if is_instance_valid(plant) and plant.health:
+			plant.health.take_damage(damage)
+
+		if not hit_air:
+			continue
+
+		for enemy in cell.get_all_enemies(Types.CombatLayer.AIR):
+			if enemy is EnemyBase and is_instance_valid(enemy):
+				var air_enemy := enemy as EnemyBase
+				if air_enemy.health:
+					air_enemy.health.take_damage(damage)
 
 ## Перевіряє, чи є ворог у лінії від клітинки в заданому напрямку.
 func _has_enemy_in_line(from_coords: Vector2i, dir: Vector2i, max_range: int, layer: Types.CombatLayer) -> bool:

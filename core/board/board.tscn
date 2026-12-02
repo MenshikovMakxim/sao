@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://vqgpltcbygo3" path="res://core/services/projectile_manager.gd" id="4_ic0bv"]
 [ext_resource type="Script" uid="uid://cdsct0mkqf68c" path="res://core/services/enemy_spawner.gd" id="5_enemy"]
 [ext_resource type="PackedScene" uid="uid://bwqfiu2pbk8tv" path="res://components/entities/plant_base.tscn" id="6_plant"]
+[ext_resource type="PackedScene" path="res://components/entities/enemy_base.tscn" id="7_enemy_base"]
+[ext_resource type="Resource" uid="uid://qdux8q0qmoxi" path="res://components/resources/enemies/test_ground_enemy.tres" id="8_enemy_data"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_v2ds7"]
 size = Vector3(1, 0.9998779, 1)
@@ -40,6 +42,8 @@ plants_container_path = NodePath("../Plants")
 
 [node name="Enemies" type="Node" parent="." unique_id=1107879581]
 script = ExtResource("5_enemy")
+base_enemy_scene = ExtResource("7_enemy_base")
+enemy_data = ExtResource("8_enemy_data")
 
 [node name="ProjectileManager" type="Node3D" parent="." unique_id=1412741610]
 script = ExtResource("4_ic0bv")

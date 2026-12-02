@@ -1,4 +1,4 @@
-extends Resource
+extends EnemyBehaviorConfig
 class_name KamikazeConfig
 
 @export var damage: float = 150.0

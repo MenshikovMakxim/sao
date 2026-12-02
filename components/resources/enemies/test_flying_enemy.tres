@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://o0ehl7t8ur3o"]
+
+[ext_resource type="Script" uid="uid://2kbpfa2i0p7v" path="res://components/resources/enemies/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" uid="uid://dfhbtnbsdr0rt" path="res://components/resources/behaviors/kamikaze_config.gd" id="2_kamikaze"]
+[ext_resource type="Script" uid="uid://bmxq0lb834pmo" path="res://components/resources/behaviors/enemy_behavior_config.gd" id="3_base"]
+[ext_resource type="Script" uid="uid://bhshvnjjqvglr" path="res://components/behaviors/kamikaze_behavior.gd" id="4_behavior"]
+
+[sub_resource type="Resource" id="Resource_kamikaze"]
+script = ExtResource("2_kamikaze")
+explosion_radius = 1
+behavior_script = ExtResource("4_behavior")
+
+[resource]
+script = ExtResource("1_enemy")
+id = "test_flying_enemy"
+display_name = "Тестовий Летючий"
+combat_layer = 1
+height_offset = 0.9
+move_speed = 0.5
+max_health = 50.0
+behaviors = Array[ExtResource("3_base")]([SubResource("Resource_kamikaze")])

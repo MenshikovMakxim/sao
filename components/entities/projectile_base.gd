@@ -24,27 +24,54 @@ func _process(delta: float):
 		return
 
 	# 1. Фізично летимо вперед
+	var previous_position := global_position
 	global_position += direction * data.speed * delta
 
-	# 2. Питаємо дошку: в якій клітинці ми зараз?
-	var current_cell = board.get_cell_from_global(global_position)
-
-	# Якщо вилетіли за межі столу - видаляємося (щоб не засмічувати пам'ять)
-	if current_cell == Vector2i(-1, -1):
-		queue_free()
+	# 2. Перевіряємо весь пройдений за кадр відрізок, щоб не проскочити ворога
+	var target := _find_target_between(previous_position, global_position)
+	if target != null:
+		impact(target)
 		return
 
-	# 3. Перевіряємо, чи є в цій клітинці ворог
-	var board_cell := board.data.get_cell(current_cell)
-	var target := board_cell.get_first_enemy(Types.CombatLayer.GROUND) if board_cell else null
+	# 3. Якщо вилетіли за межі столу - видаляємося (щоб не засмічувати пам'ять)
+	var current_cell = board.get_cell_from_global(global_position)
+	if current_cell == Vector2i(-1, -1):
+		queue_free()
 
-	if target != null and target.is_in_group("enemies"):
-		var offset := Vector2(
-			global_position.x - target.global_position.x,
-			global_position.z - target.global_position.z
-		)
-		if offset.length() <= data.hit_distance:
-			impact(target)
+## Знаходить найближчого наземного ворога, якого перетинає відрізок польоту.
+func _find_target_between(from: Vector3, to: Vector3) -> Node3D:
+	var best: Node3D = null
+	var best_distance := INF
+	var forward := direction.normalized()
+
+	for x in board.data.grid_size.x:
+		for y in board.data.grid_size.y:
+			var board_cell := board.data.get_cell(Vector2i(x, y))
+			if board_cell == null:
+				continue
+
+			for enemy in board_cell.get_all_enemies(Types.CombatLayer.GROUND):
+				if not is_instance_valid(enemy):
+					continue
+
+				var enemy_position := enemy.global_position
+				if (enemy_position - from).dot(forward) < -data.hit_distance:
+					continue
+
+				var closest := Geometry3D.get_closest_point_to_segment(enemy_position, from, to)
+				var offset := Vector2(
+					enemy_position.x - closest.x,
+					enemy_position.z - closest.z
+				)
+				if offset.length() > data.hit_distance:
+					continue
+
+				var distance := from.distance_to(closest)
+				if distance < best_distance:
+					best_distance = distance
+					best = enemy
+
+	return best
 
 ## Завдає шкоди цілі, спавнить ефект влучання та знищує снаряд.
 func impact(target: Node3D):

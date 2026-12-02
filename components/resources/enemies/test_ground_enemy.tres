@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://qdux8q0qmoxi"]
+
+[ext_resource type="Script" uid="uid://2kbpfa2i0p7v" path="res://components/resources/enemies/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" uid="uid://bveec17d30o0v" path="res://components/resources/behaviors/melee_attack_config.gd" id="2_melee"]
+[ext_resource type="Script" uid="uid://bmxq0lb834pmo" path="res://components/resources/behaviors/enemy_behavior_config.gd" id="3_base"]
+[ext_resource type="Script" uid="uid://b2rt6yq0prbh0" path="res://components/behaviors/melee_attack_behavior.gd" id="4_behavior"]
+[ext_resource type="PackedScene" path="res://characters/enemies/tscn/ork.tscn" id="5_model"]
+
+[sub_resource type="Resource" id="Resource_melee"]
+script = ExtResource("2_melee")
+behavior_script = ExtResource("4_behavior")
+
+[resource]
+script = ExtResource("1_enemy")
+id = "test_ground_enemy"
+display_name = "Тестовий Ходячий"
+visual_model = ExtResource("5_model")
+move_speed = 0.1
+behaviors = Array[ExtResource("3_base")]([SubResource("Resource_melee")])

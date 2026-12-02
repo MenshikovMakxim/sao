@@ -2,6 +2,7 @@ extends Node3D
 class_name PlantBase
 
 const DEATH_ANIMATION := "death"
+const SPAWN_GROW_DURATION := 0.35
 
 @onready var visual_slot: VisualSlot = $VisualSlot
 @onready var health: HealthComponent = $HealthComponent
@@ -37,6 +38,18 @@ func initialize(p_data: PlantData, p_api: PlantWorldAPI) -> void:
 		add_child(behavior)
 		behavior.setup(self, world_api, behavior_config)
 		_behaviors.append(behavior)
+
+	_play_spawn_growth()
+
+## Анімує проростання рослини з нульового розміру до поточного.
+func _play_spawn_growth() -> void:
+	var target_scale := scale
+	scale = Vector3.ZERO
+
+	var tween := create_tween()
+	tween.tween_property(self, "scale", target_scale, SPAWN_GROW_DURATION) \
+		.set_trans(Tween.TRANS_BACK) \
+		.set_ease(Tween.EASE_OUT)
 
 ## Повертає true, якщо хоч одна поведінка бачить ціль.
 func has_target() -> bool:

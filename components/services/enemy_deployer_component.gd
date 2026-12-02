@@ -2,6 +2,7 @@ extends Node
 class_name EnemyDeployerComponent
 
 @export var raycast: RayCast3D
+@export var enemy_id: String = "test_ground_enemy"
 
 ## Повертає дошку під променем або null, якщо влучання немає.
 func _get_valid_board() -> GameBoard:
@@ -26,4 +27,4 @@ func try_spawn() -> void:
 	var hit_point = raycast.get_collision_point()
 	var cell = board.get_cell_from_global(hit_point)
 
-	board.try_spawning_enemy(cell)
+	board.try_spawning_enemy(cell, enemy_id)

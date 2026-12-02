@@ -1,6 +1,9 @@
 extends Node3D 
 class_name DebugPlayer
 
+const GROUND_ENEMY_ID := "test_ground_enemy"
+const FLYING_ENEMY_ID := "test_flying_enemy"
+
 var sensitivity: float = 0.002
 var speed: float = 2.0
 
@@ -17,6 +20,14 @@ func _ready():
 func _input(event):
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_1:
+			enemy_deployer.enemy_id = GROUND_ENEMY_ID
+			print("Вибрано ворога: ", GROUND_ENEMY_ID)
+		elif event.keycode == KEY_2:
+			enemy_deployer.enemy_id = FLYING_ENEMY_ID
+			print("Вибрано ворога: ", FLYING_ENEMY_ID)
 
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * sensitivity)
