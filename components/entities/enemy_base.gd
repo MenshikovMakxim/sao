@@ -6,6 +6,14 @@ const WALK_ANIMATION := "Walk"
 const DEATH_ANIMATIONS := ["Dead", "Death"]
 const SINK_DURATION := 0.5
 const SINK_DEPTH := 1.5
+const HIT_FLASH_PEAK := 0.9
+const HIT_FLASH_SECOND_PEAK := 0.55
+const HIT_FLASH_OUT_DURATION := 0.06
+const HIT_FLASH_IN_DURATION := 0.03
+const HIT_FLASH_END_DURATION := 0.09
+const HIT_PUNCH_SCALE := 1.12
+const HIT_PUNCH_IN_DURATION := 0.05
+const HIT_PUNCH_OUT_DURATION := 0.14
 
 @onready var visual_slot: VisualSlot = $VisualSlot
 @onready var health: HealthComponent = $HealthComponent
@@ -22,6 +30,10 @@ var _target_cell: Vector2i = Vector2i(-1, -1)
 var _target_position: Vector3
 var _registered: bool = false
 var _is_dying: bool = false
+var _base_scale: Vector3 = Vector3.ONE
+var _hit_flash_material: StandardMaterial3D
+var _hit_flash_tween: Tween
+var _hit_punch_tween: Tween
 
 ## Ініціалізує ворога даними, здоров'ям, моделлю, позицією та поведінками.
 func initialize(p_data: EnemyData, p_world: EnemyWorldAPI, start_cell: Vector2i) -> void:
@@ -29,6 +41,7 @@ func initialize(p_data: EnemyData, p_world: EnemyWorldAPI, start_cell: Vector2i)
 	world = p_world
 	cell = start_cell
 	combat_layer = data.combat_layer
+	_base_scale = scale
 
 	add_to_group("enemies")
 
@@ -36,12 +49,16 @@ func initialize(p_data: EnemyData, p_world: EnemyWorldAPI, start_cell: Vector2i)
 		health.set_max_hp(data.max_health)
 		if not health.died.is_connected(_on_died):
 			health.died.connect(_on_died)
+		if not health.health_changed.is_connected(_on_health_changed):
+			health.health_changed.connect(_on_health_changed)
 
 	if visual_slot and data.visual_model:
 		if fallback_mesh:
 			fallback_mesh.visible = false
 		visual_slot.load_model(data.visual_model)
 		visual_slot.play_animation(WALK_ANIMATION)
+
+	_setup_hit_flash()
 
 	global_position = _get_cell_position(cell)
 
@@ -123,6 +140,68 @@ func play_death_animation() -> float:
 			return length
 
 	return 0.0
+
+## Запускає візуальний відгук на отриману шкоду.
+func _on_health_changed(_current_hp: float, _max_hp: float) -> void:
+	play_hit_feedback()
+
+## Програє соковите моргання та легкий пульс при влучанні.
+func play_hit_feedback() -> void:
+	if _is_dying:
+		return
+
+	_play_hit_flash()
+	_play_hit_punch()
+
+## Створює спільний білий overlay для всіх мешів ворога.
+func _setup_hit_flash() -> void:
+	_hit_flash_material = StandardMaterial3D.new()
+	_hit_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_hit_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_hit_flash_material.albedo_color = Color(1.0, 1.0, 1.0, 0.0)
+	_apply_flash_overlay(self)
+
+## Рекурсивно призначає overlay кожному мешу в дереві ворога.
+func _apply_flash_overlay(node: Node) -> void:
+	if node is MeshInstance3D:
+		(node as MeshInstance3D).material_overlay = _hit_flash_material
+
+	for child in node.get_children():
+		_apply_flash_overlay(child)
+
+## Програє подвійне біле моргання.
+func _play_hit_flash() -> void:
+	if _hit_flash_material == null:
+		return
+
+	if _hit_flash_tween and _hit_flash_tween.is_valid():
+		_hit_flash_tween.kill()
+
+	_set_hit_flash_alpha(HIT_FLASH_PEAK)
+
+	_hit_flash_tween = create_tween()
+	_hit_flash_tween.tween_method(_set_hit_flash_alpha, HIT_FLASH_PEAK, 0.0, HIT_FLASH_OUT_DURATION)
+	_hit_flash_tween.tween_method(_set_hit_flash_alpha, 0.0, HIT_FLASH_SECOND_PEAK, HIT_FLASH_IN_DURATION)
+	_hit_flash_tween.tween_method(_set_hit_flash_alpha, HIT_FLASH_SECOND_PEAK, 0.0, HIT_FLASH_END_DURATION)
+
+## Встановлює прозорість білого overlay.
+func _set_hit_flash_alpha(alpha: float) -> void:
+	if _hit_flash_material:
+		_hit_flash_material.albedo_color.a = alpha
+
+## Додає короткий scale-пульс, щоб удар відчувався соковито.
+func _play_hit_punch() -> void:
+	if _hit_punch_tween and _hit_punch_tween.is_valid():
+		_hit_punch_tween.kill()
+
+	scale = _base_scale
+	_hit_punch_tween = create_tween()
+	_hit_punch_tween.tween_property(self, "scale", _base_scale * HIT_PUNCH_SCALE, HIT_PUNCH_IN_DURATION) \
+		.set_trans(Tween.TRANS_BACK) \
+		.set_ease(Tween.EASE_OUT)
+	_hit_punch_tween.tween_property(self, "scale", _base_scale, HIT_PUNCH_OUT_DURATION) \
+		.set_trans(Tween.TRANS_SINE) \
+		.set_ease(Tween.EASE_OUT)
 
 ## Обробляє смерть: зупиняє рух і передає її поведінкам.
 func _on_died() -> void:

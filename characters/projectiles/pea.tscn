@@ -8,8 +8,64 @@ material = SubResource("StandardMaterial3D_uegmi")
 radius = 0.05
 height = 0.1
 
+[sub_resource type="Gradient" id="Gradient_trail_color"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.9707833, 1, 0.22859436, 1, 0.89411765, 0.74509805, 0.5372549, 0.7019608, 0.1, 0.5, 0.1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_trail_color"]
+gradient = SubResource("Gradient_trail_color")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_trail"]
+emission_shape = 1
+emission_sphere_radius = 0.04
+direction = Vector3(0, 0, 0)
+spread = 180.0
+initial_velocity_max = 0.2
+gravity = Vector3(0, 0, 0)
+scale_min = 0.35
+scale_max = 0.9
+color_ramp = SubResource("GradientTexture1D_trail_color")
+
+[sub_resource type="Gradient" id="Gradient_trail_sprite"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_trail_sprite"]
+gradient = SubResource("Gradient_trail_sprite")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trail"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 0.9)
+albedo_texture = SubResource("GradientTexture2D_trail_sprite")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_trail"]
+material = SubResource("StandardMaterial3D_trail")
+size = Vector2(0.12, 0.12)
+
 [node name="Pea" type="Node3D" unique_id=70563606]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1027275778]
 mesh = SubResource("SphereMesh_v2ds7")
+
+[node name="Trail" type="GPUParticles3D" parent="." unique_id=273965089]
+cast_shadow = 0
+amount = 20
+lifetime = 0.25
+explosiveness = 0.2
+randomness = 0.25
+fixed_fps = 60
+visibility_aabb = AABB(-2, -1, -1, 4, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_trail")
+draw_pass_1 = SubResource("QuadMesh_trail")
