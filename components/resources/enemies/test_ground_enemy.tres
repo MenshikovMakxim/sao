@@ -16,4 +16,5 @@ id = "test_ground_enemy"
 display_name = "Тестовий Ходячий"
 visual_model = ExtResource("5_model")
 move_speed = 0.1
+max_health = 200.0
 behaviors = Array[ExtResource("3_base")]([SubResource("Resource_melee")])

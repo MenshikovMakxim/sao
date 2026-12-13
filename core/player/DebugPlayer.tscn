@@ -21,8 +21,8 @@ script = ExtResource("1_tshfs")
 [node name="FakeRightHand" type="Node3D" parent="." unique_id=1925704183]
 
 [node name="RayCast3D" type="RayCast3D" parent="FakeRightHand" unique_id=1184660407]
-target_position = Vector3(0, 0, -2)
-collision_mask = 2
+target_position = Vector3(0, 0, -4.5)
+collision_mask = 6
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="FakeRightHand/RayCast3D" unique_id=1157515369]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -1)

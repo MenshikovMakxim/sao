@@ -60,6 +60,9 @@ func initialize(p_data: EnemyData, p_world: EnemyWorldAPI, start_cell: Vector2i)
 
 	_setup_hit_flash()
 
+	if visual_slot:
+		visual_slot.play_sound(Sfx.get_stream("enemy_spawn"), randf_range(0.9, 1.1), -10.0)
+
 	global_position = _get_cell_position(cell)
 
 	_register_in_cell(cell)
@@ -141,9 +144,12 @@ func play_death_animation() -> float:
 
 	return 0.0
 
-## Запускає візуальний відгук на отриману шкоду.
-func _on_health_changed(_current_hp: float, _max_hp: float) -> void:
+## Запускає візуальний і звуковий відгук на отриману шкоду.
+func _on_health_changed(current_hp: float, _max_hp: float) -> void:
 	play_hit_feedback()
+
+	if current_hp > 0.0 and visual_slot:
+		visual_slot.play_sound(Sfx.get_stream("enemy_hit"), randf_range(0.9, 1.1), -4.0)
 
 ## Програє соковите моргання та легкий пульс при влучанні.
 func play_hit_feedback() -> void:
@@ -211,6 +217,8 @@ func _on_died() -> void:
 	_is_dying = true
 	movement_locked = true
 	_unregister()
+
+	Sfx.play_world("enemy_death", global_position, randf_range(0.9, 1.05), -2.0)
 
 	for behavior in _behaviors:
 		if behavior.on_death():

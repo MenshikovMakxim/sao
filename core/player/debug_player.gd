@@ -9,6 +9,7 @@ var speed: float = 2.0
 
 @onready var camera = $Camera3D
 @onready var right_fake_controller = $FakeRightHand
+@onready var raycast: RayCast3D = $FakeRightHand/RayCast3D
 @onready var planter: PlanterComponent = $FakeRightHand/Planter
 @onready var enemy_deployer: EnemyDeployerComponent = $FakeRightHand/EnemyDeployer
 
@@ -36,6 +37,8 @@ func _input(event):
 		
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+			if _press_display_screen():
+				return
 			# Просто смикаємо компонент за ниточку
 			planter.try_plant("test_plant")
 
@@ -56,3 +59,30 @@ func _process(delta):
 
 	right_fake_controller.global_position = camera.global_position + camera.global_transform.basis * Vector3(0.2, -0.2, -0.5)
 	right_fake_controller.global_rotation = camera.global_rotation
+
+	var screen := _get_display_screen()
+	if screen:
+		screen.hover_at(raycast.get_collision_point())
+
+## Повертає екран дисплея під променем або null.
+func _get_display_screen() -> DisplayScreen:
+	raycast.force_raycast_update()
+	if not raycast.is_colliding():
+		return null
+
+	var node := raycast.get_collider() as Node
+	while node:
+		if node is DisplayScreen:
+			return node as DisplayScreen
+		node = node.get_parent()
+
+	return null
+
+## Передає клік у меню дисплея, якщо промінь націлений на екран.
+func _press_display_screen() -> bool:
+	var screen := _get_display_screen()
+	if screen == null:
+		return false
+
+	screen.press_at(raycast.get_collision_point())
+	return true

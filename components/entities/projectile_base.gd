@@ -79,6 +79,8 @@ func impact(target: Node3D):
 	if target.has_node("HealthComponent"):
 		target.get_node("HealthComponent").take_damage(data.damage)
 
+	Sfx.play_world("projectile_impact", global_position, randf_range(0.95, 1.05), -5.0)
+
 	# Спавнимо ефект вибуху горошини (якщо він є)
 	if data.impact_fx_scene:
 		var fx = data.impact_fx_scene.instantiate()

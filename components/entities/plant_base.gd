@@ -22,6 +22,8 @@ func initialize(p_data: PlantData, p_api: PlantWorldAPI) -> void:
 		health.set_max_hp(data.max_health)
 		if not health.died.is_connected(_on_died):
 			health.died.connect(_on_died)
+		if not health.health_changed.is_connected(_on_health_changed):
+			health.health_changed.connect(_on_health_changed)
 
 	if visual_slot and data.visual_model:
 		visual_slot.load_model(data.visual_model)
@@ -43,6 +45,9 @@ func initialize(p_data: PlantData, p_api: PlantWorldAPI) -> void:
 
 ## Анімує проростання рослини з нульового розміру до поточного.
 func _play_spawn_growth() -> void:
+	if visual_slot:
+		visual_slot.play_sound(Sfx.get_stream("plant_spawn"), randf_range(0.95, 1.05), -4.0)
+
 	var target_scale := scale
 	scale = Vector3.ZERO
 
@@ -63,11 +68,20 @@ func set_attacking(active: bool) -> void:
 	for behavior in _behaviors:
 		behavior.set_active(active)
 
+## Відтворює звук отримання шкоди, якщо рослина ще жива.
+func _on_health_changed(current_hp: float, _max_hp: float) -> void:
+	if _is_dying or current_hp <= 0.0:
+		return
+
+	Sfx.play_world("plant_hit", global_position, randf_range(0.9, 1.1), -4.0)
+
 ## Обробляє смерть: зупиняє поведінки, звільняє клітинку та програє анімацію.
 func _on_died() -> void:
 	if _is_dying:
 		return
 	_is_dying = true
+
+	Sfx.play_world("plant_death", global_position, randf_range(0.9, 1.05), -2.0)
 
 	for behavior in _behaviors:
 		behavior.set_active(false)

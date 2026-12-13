@@ -2,9 +2,19 @@
 
 [ext_resource type="PackedScene" uid="uid://wgljy7c7su8p" path="res://core/board/board.tscn" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://5yrxyxnpuk3m" path="res://core/player/DebugPlayer.tscn" id="2_0xm2m"]
+[ext_resource type="PackedScene" path="res://core/ui/display/display.tscn" id="3_display"]
 
 [sub_resource type="Environment" id="Environment_v2ds7"]
 background_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kwgxp"]
+albedo_color = Color(0.2627451, 0.2901961, 0, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0xm2m"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_uegmi"]
+size = Vector2(100, 100)
 
 [node name="Main" type="Node3D" unique_id=1246406108]
 
@@ -16,5 +26,16 @@ environment = SubResource("Environment_v2ds7")
 
 [node name="Board" parent="." unique_id=310599287 instance=ExtResource("1_ig7tw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+auto_start = false
 
 [node name="DebugPlayer" parent="." unique_id=956260451 instance=ExtResource("2_0xm2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.4065659)
+
+[node name="Plane" type="MeshInstance3D" parent="." unique_id=52317214]
+transform = Transform3D(4, 0, 0, 0, 2, 0, 0, 0, 0, 0, -0.6662305, 0)
+material_override = SubResource("StandardMaterial3D_kwgxp")
+material_overlay = SubResource("StandardMaterial3D_0xm2m")
+mesh = SubResource("PlaneMesh_uegmi")
+
+[node name="Display" parent="." unique_id=1056993632 instance=ExtResource("3_display")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6286894, -1.749056)

@@ -43,10 +43,12 @@ func get_animation_length(anim_name: String) -> float:
 		return anim_player.get_animation(anim_name).length
 	return 0.0
 
-## Відтворює будь-який аудіопотік через AudioStreamPlayer3D.
-func play_sound(stream: AudioStream) -> void:
+## Відтворює аудіопотік через AudioStreamPlayer3D з опційним пітчем і гучністю.
+func play_sound(stream: AudioStream, pitch: float = 1.0, volume_db: float = 0.0) -> void:
 	if stream and audio_player:
 		audio_player.stream = stream
+		audio_player.pitch_scale = pitch
+		audio_player.volume_db = volume_db
 		audio_player.play()
 
 ## Повертає точну точку вильоту снаряда (маркер або позицію вузла).

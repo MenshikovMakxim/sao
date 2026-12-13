@@ -59,6 +59,9 @@ func _on_attack_tick() -> void:
 
 	plant.health.take_damage(cfg.damage)
 
+	if enemy.visual_slot:
+		enemy.visual_slot.play_sound(Sfx.get_stream("enemy_attack"), randf_range(0.9, 1.1), -8.0)
+
 ## Перевіряє, чи рослина перебуває в межах дистанції атаки.
 func _is_in_range(plant: PlantBase) -> bool:
 	if not is_instance_valid(plant):

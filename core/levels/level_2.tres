@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://core/levels/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+display_name = "РІВЕНЬ 2"
+subtitle = "СПЕКА"
+total_waves = 10
+initial_delay = 5.0
+time_between_waves = 14.0
+enemy_count_scale = 1.0

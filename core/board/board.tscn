@@ -8,12 +8,18 @@
 [ext_resource type="PackedScene" uid="uid://bwqfiu2pbk8tv" path="res://components/entities/plant_base.tscn" id="6_plant"]
 [ext_resource type="PackedScene" path="res://components/entities/enemy_base.tscn" id="7_enemy_base"]
 [ext_resource type="Resource" uid="uid://qdux8q0qmoxi" path="res://components/resources/enemies/test_ground_enemy.tres" id="8_enemy_data"]
+[ext_resource type="Shader" path="res://core/board/shaders/board_grass.gdshader" id="9_grass"]
+[ext_resource type="Script" path="res://core/board/grass_field.gd" id="10_grass_field"]
+[ext_resource type="Shader" path="res://core/board/shaders/grass_blade.gdshader" id="11_grass_blade"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_v2ds7"]
 size = Vector3(1, 0.9998779, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4mug4"]
-albedo_color = Color(0, 0.4117647, 0, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grass"]
+shader = ExtResource("9_grass")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grass_blade"]
+shader = ExtResource("11_grass_blade")
 
 [sub_resource type="BoxMesh" id="BoxMesh_uegmi"]
 
@@ -27,8 +33,13 @@ shape = SubResource("BoxShape3D_v2ds7")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1965602822]
 transform = Transform3D(4.5, 0, 0, 0, 0.05, 0, 0, 0, 2.5, 0, -0.05, 0)
-material_override = SubResource("StandardMaterial3D_4mug4")
+material_override = SubResource("ShaderMaterial_grass")
 mesh = SubResource("BoxMesh_uegmi")
+
+[node name="Grass" type="MultiMeshInstance3D" parent="." unique_id=1857691043]
+material_override = SubResource("ShaderMaterial_grass_blade")
+cast_shadow = 0
+script = ExtResource("10_grass_field")
 
 [node name="Data" type="Node" parent="." unique_id=1323422241]
 script = ExtResource("2_k3gcn")

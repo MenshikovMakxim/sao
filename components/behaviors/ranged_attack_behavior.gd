@@ -105,3 +105,6 @@ func _spawn_projectile() -> void:
 		spawn_pos = plant.visual_slot.get_launch_position()
 
 	world.spawn_projectile.call(cfg.projectile_data, spawn_pos, ATTACK_DIRECTION)
+
+	if plant.visual_slot:
+		plant.visual_slot.play_sound(Sfx.get_stream("plant_shoot"), randf_range(0.95, 1.05), -6.0)

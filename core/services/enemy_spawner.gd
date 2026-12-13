@@ -18,11 +18,22 @@ var _current_wave: int = 0
 var _active_enemies_count: int = 0
 var _started: bool = false
 var _completed: bool = false
+var _enemy_count_scale: float = 1.0
 
 ## Прив'язує спавнер до дошки та готує розподіл ворогів по рядках.
 func setup(board: GameBoard) -> void:
 	_board = board
 	_row_selector = WeightedRowSelector.new(_board.data.grid_size.y)
+
+## Застосовує параметри вибраного рівня до майбутніх хвиль.
+func apply_level(level: LevelData) -> void:
+	if level == null:
+		return
+
+	total_waves = level.total_waves
+	initial_delay = level.initial_delay
+	time_between_waves = level.time_between_waves
+	_enemy_count_scale = maxf(level.enemy_count_scale, 0.1)
 
 ## Запускає автоматичні хвилі після початкової затримки.
 func start_level() -> void:
@@ -67,9 +78,10 @@ func _next_wave() -> void:
 
 	var is_big_wave := _current_wave % 5 == 0
 	wave_started.emit(_current_wave, is_big_wave)
+	Sfx.play_ui("wave_start", 0.9 if is_big_wave else 1.0, 0.0 if is_big_wave else -3.0)
 
 	# Проста формула наростання складності: від 1 ворога на старті до натовпу в кінці
-	var enemies_to_spawn := 1 + int(_current_wave * 0.8)
+	var enemies_to_spawn := maxi(1, int(round((1.0 + _current_wave * 0.8) * _enemy_count_scale)))
 	if is_big_wave:
 		enemies_to_spawn += 3
 
@@ -102,3 +114,4 @@ func _on_enemy_removed() -> void:
 	if _current_wave >= total_waves and _active_enemies_count <= 0:
 		_completed = true
 		all_waves_completed.emit()
+		Sfx.play_ui("wave_complete", 1.0, -1.0)

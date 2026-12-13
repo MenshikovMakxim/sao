@@ -25,8 +25,8 @@ tracker = &"right_hand"
 script = ExtResource("2_y0177")
 
 [node name="RayCast3D" type="RayCast3D" parent="XRRightController3D" unique_id=220035037]
-target_position = Vector3(0, 0, -2)
-collision_mask = 2
+target_position = Vector3(0, 0, -4.5)
+collision_mask = 6
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="XRRightController3D/RayCast3D" unique_id=1496095483]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -1)

@@ -3,16 +3,24 @@ class_name GameBoard
 
 signal resource_generated(world_pos: Vector3, amount: int)
 
+@export var auto_start: bool = true
+
 @onready var data: BoardData = $Data
 @onready var spawner: PlantSpawner = $PlantSpawner
 @onready var enemy_spawner: EnemySpawner = $Enemies
 @onready var proj_manager: ProjectileManager = $ProjectileManager
 
-## Підключає менеджери, будує сітку та запускає автоматичні хвилі ворогів.
+## Підключає менеджери, будує сітку та за потреби запускає автоматичні хвилі.
 func _ready() -> void:
 	proj_manager.board = self
 	data.initialize_grid(global_transform)
 	enemy_spawner.setup(self)
+	if auto_start:
+		enemy_spawner.start_level()
+
+## Застосовує параметри рівня та запускає його хвилі.
+func start_level(level: LevelData) -> void:
+	enemy_spawner.apply_level(level)
 	enemy_spawner.start_level()
 
 ## Чи порожня клітинка (без рослини та наземних ворогів).

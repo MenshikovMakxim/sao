@@ -62,6 +62,8 @@ func _detonate(coords: Vector2i) -> void:
 	if world.detonate_at.is_valid():
 		world.detonate_at.call(coords, cfg.explosion_radius, cfg.damage, cfg.hit_air_targets)
 
+	Sfx.play_world("explosion", enemy.global_position, randf_range(0.9, 1.05), 0.0)
+
 ## Обчислює клітинку падіння при збитті з урахуванням інерції.
 func _get_death_impact_coords(cfg: KamikazeConfig) -> Vector2i:
 	var direction := EnemyBase.MOVE_DIRECTION
