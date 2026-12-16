@@ -2,15 +2,20 @@ extends Node
 class_name GridCursor
 
 @export var raycast: RayCast3D
+@export var planter_path: NodePath = ^"../Planter"
 @export var valid_color: Color = Color(0.0, 1.0, 0.0, 0.5)
 @export var invalid_color: Color = Color(1.0, 0.0, 0.0, 0.5)
+@export var cooldown_color: Color = Color(0.55, 0.58, 0.55, 0.55)
 
 var cursor: MeshInstance3D
 var cursor_material: StandardMaterial3D
 var _last_cell_size: float = -1.0
+var _planter: PlanterComponent
 
 ## Створює меш курсора та додає його в поточну сцену.
 func _ready() -> void:
+	_planter = get_node_or_null(planter_path) as PlanterComponent
+
 	cursor = MeshInstance3D.new()
 	var box = BoxMesh.new()
 	box.size = Vector3(0.5, 0.01, 0.5) 
@@ -22,7 +27,7 @@ func _ready() -> void:
 	cursor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF 
 	cursor.material_override = cursor_material
 
-	get_tree().current_scene.call_deferred("add_child", cursor)
+	add_child(cursor)
 	cursor.hide()
 
 ## Позиціонує курсор на клітинці під променем і фарбує його за доступністю.
@@ -58,8 +63,10 @@ func _process(_delta: float) -> void:
 	cursor.global_basis = board.global_basis
 	cursor.global_position = cell.world_position + (board.global_basis.y * 0.005)
 
-	# Запитуємо безпосередньо в клітинки, чи готова вона прийняти рослину
-	if cell.can_accept_plant():
+	# Під час перезарядки маркер стає сірим незалежно від клітинки.
+	if _planter and _planter.is_on_cooldown():
+		cursor_material.albedo_color = cooldown_color
+	elif cell.can_accept_plant():
 		cursor_material.albedo_color = valid_color
 	else:
 		cursor_material.albedo_color = invalid_color

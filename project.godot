@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Globals="*uid://smnqjh6xitoe"
 Sfx="*res://core/services/sfx.gd"
+Music="*res://core/services/music.gd"
 
 [display]
 

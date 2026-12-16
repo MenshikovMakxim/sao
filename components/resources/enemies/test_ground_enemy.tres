@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bveec17d30o0v" path="res://components/resources/behaviors/melee_attack_config.gd" id="2_melee"]
 [ext_resource type="Script" uid="uid://bmxq0lb834pmo" path="res://components/resources/behaviors/enemy_behavior_config.gd" id="3_base"]
 [ext_resource type="Script" uid="uid://b2rt6yq0prbh0" path="res://components/behaviors/melee_attack_behavior.gd" id="4_behavior"]
-[ext_resource type="PackedScene" path="res://characters/enemies/tscn/ork.tscn" id="5_model"]
+[ext_resource type="PackedScene" uid="uid://byhwhfxkvxe0n" path="res://characters/enemies/tscn/ork.tscn" id="5_model"]
 
 [sub_resource type="Resource" id="Resource_melee"]
 script = ExtResource("2_melee")

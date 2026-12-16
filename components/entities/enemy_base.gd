@@ -1,6 +1,8 @@
 extends Node3D
 class_name EnemyBase
 
+signal reached_board_end(enemy: EnemyBase)
+
 const MOVE_DIRECTION := Vector2i(-1, 0)
 const WALK_ANIMATION := "Walk"
 const DEATH_ANIMATIONS := ["Dead", "Death"]
@@ -14,6 +16,8 @@ const HIT_FLASH_END_DURATION := 0.09
 const HIT_PUNCH_SCALE := 1.12
 const HIT_PUNCH_IN_DURATION := 0.05
 const HIT_PUNCH_OUT_DURATION := 0.14
+const LANE_CHANGE_MIN_DELAY_CELLS := 1
+const LANE_CHANGE_MAX_DELAY_CELLS := 3
 
 @onready var visual_slot: VisualSlot = $VisualSlot
 @onready var health: HealthComponent = $HealthComponent
@@ -24,6 +28,7 @@ var world: EnemyWorldAPI
 var cell: Vector2i = Vector2i(-1, -1)
 var combat_layer: Types.CombatLayer = Types.CombatLayer.GROUND
 var movement_locked: bool = false
+var move_speed_multiplier: float = 1.0
 
 var _behaviors: Array[EnemyBehavior] = []
 var _target_cell: Vector2i = Vector2i(-1, -1)
@@ -34,6 +39,9 @@ var _base_scale: Vector3 = Vector3.ONE
 var _hit_flash_material: StandardMaterial3D
 var _hit_flash_tween: Tween
 var _hit_punch_tween: Tween
+var _lane_changes_remaining: int = 0
+var _lane_change_after_cells: int = 0
+var _cells_travelled: int = 0
 
 ## Ініціалізує ворога даними, здоров'ям, моделлю, позицією та поведінками.
 func initialize(p_data: EnemyData, p_world: EnemyWorldAPI, start_cell: Vector2i) -> void:
@@ -92,7 +100,7 @@ func _physics_process(delta: float) -> void:
 		_reach_target()
 		return
 
-	var step := data.move_speed * delta
+	var step := data.move_speed * move_speed_multiplier * delta
 	if step >= distance:
 		global_position = _target_position
 		_reach_target()
@@ -103,13 +111,22 @@ func _physics_process(delta: float) -> void:
 func set_movement_locked(value: bool) -> void:
 	movement_locked = value
 
+## Задає індивідуальний множник швидкості та кількість змін смуги.
+func configure_movement(speed_multiplier: float, max_lane_changes: int = 0) -> void:
+	move_speed_multiplier = maxf(speed_multiplier, 0.01)
+	_lane_changes_remaining = maxi(max_lane_changes, 0)
+	_lane_change_after_cells = randi_range(LANE_CHANGE_MIN_DELAY_CELLS, LANE_CHANGE_MAX_DELAY_CELLS) if _lane_changes_remaining > 0 else 0
+
+	if visual_slot:
+		visual_slot.set_animation_speed_scale(move_speed_multiplier)
+
 ## Повертає рослину в поточній клітинці ворога або null.
 func get_plant_in_cell() -> PlantBase:
 	if world == null or not world.get_plant_at.is_valid():
 		return null
 	return world.get_plant_at.call(cell)
 
-## Повертає рослину в поточній або наступній клітинці перед ворогом.
+## Повертає рослину в поточній або цільовій клітинці перед ворогом.
 func get_plant_ahead() -> PlantBase:
 	var current_plant := get_plant_in_cell()
 	if is_instance_valid(current_plant):
@@ -118,7 +135,8 @@ func get_plant_ahead() -> PlantBase:
 	if world == null or not world.get_plant_at.is_valid():
 		return null
 
-	var next_plant: PlantBase = world.get_plant_at.call(cell + MOVE_DIRECTION)
+	var ahead_cell := _target_cell if _target_cell.x >= 0 else cell + MOVE_DIRECTION
+	var next_plant: PlantBase = world.get_plant_at.call(ahead_cell)
 	return next_plant if is_instance_valid(next_plant) else null
 
 ## Знімає ворога з поточної клітинки дошки (наприклад, перед вибухом).
@@ -244,6 +262,7 @@ func _sink_through_board() -> void:
 func _reach_target() -> void:
 	var previous_cell := cell
 	cell = _target_cell
+	_cells_travelled += 1
 	if cell != previous_cell:
 		_update_registration(previous_cell, cell)
 
@@ -251,14 +270,37 @@ func _reach_target() -> void:
 
 ## Визначає наступну клітинку руху або завершує шлях на краю дошки.
 func _advance_target() -> void:
-	var next_cell := cell + MOVE_DIRECTION
+	var next_cell := _choose_next_cell()
 
-	if world == null or not world.is_valid_cell.is_valid() or not world.is_valid_cell.call(next_cell):
+	if not _is_valid_cell(next_cell):
+		reached_board_end.emit(self)
 		finalize_death()
 		return
 
 	_target_cell = next_cell
 	_target_position = _get_cell_position(next_cell)
+
+## Обирає наступну клітинку, інколи роблячи діагональний перехід у сусідній рядок.
+func _choose_next_cell() -> Vector2i:
+	var straight_cell := cell + MOVE_DIRECTION
+	if _lane_changes_remaining <= 0 or _cells_travelled < _lane_change_after_cells:
+		return straight_cell
+
+	var lane_candidates: Array[Vector2i] = []
+	for row_offset in [-1, 1]:
+		var diagonal_cell := straight_cell + Vector2i(0, row_offset)
+		if _is_valid_cell(diagonal_cell):
+			lane_candidates.append(diagonal_cell)
+
+	if lane_candidates.is_empty():
+		return straight_cell
+
+	_lane_changes_remaining -= 1
+	return lane_candidates[randi() % lane_candidates.size()]
+
+## Перевіряє, чи існує клітинка в межах дошки.
+func _is_valid_cell(coords: Vector2i) -> bool:
+	return world != null and world.is_valid_cell.is_valid() and world.is_valid_cell.call(coords)
 
 ## Повертає світову позицію центру клітинки з урахуванням висоти ешелону.
 func _get_cell_position(coords: Vector2i) -> Vector3:

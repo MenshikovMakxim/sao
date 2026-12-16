@@ -37,6 +37,11 @@ func play_animation(anim_name: String, restart: bool = false) -> void:
 			anim_player.stop()
 		anim_player.play(anim_name)
 
+## Задає швидкість відтворення анімації, щоб кроки відповідали руху.
+func set_animation_speed_scale(value: float) -> void:
+	if anim_player:
+		anim_player.speed_scale = maxf(value, 0.01)
+
 ## Повертає тривалість анімації в секундах (0.0, якщо анімації немає).
 func get_animation_length(anim_name: String) -> float:
 	if anim_player and anim_player.has_animation(anim_name):

@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://wgljy7c7su8p" path="res://core/board/board.tscn" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://5yrxyxnpuk3m" path="res://core/player/DebugPlayer.tscn" id="2_0xm2m"]
 [ext_resource type="PackedScene" path="res://core/ui/display/display.tscn" id="3_display"]
+[ext_resource type="Script" path="res://core/scenery/world_backdrop.gd" id="4_backdrop"]
+[ext_resource type="Script" path="res://core/player/player_mode.gd" id="5_mode"]
 
 [sub_resource type="Environment" id="Environment_v2ds7"]
 background_mode = 2
@@ -17,6 +19,7 @@ albedo_color = Color(0, 0, 0, 1)
 size = Vector2(100, 100)
 
 [node name="Main" type="Node3D" unique_id=1246406108]
+script = ExtResource("5_mode")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1356946224]
 transform = Transform3D(0.91929567, 0.06594573, -0.38800353, 0.19878753, 0.773062, 0.60237765, 0.33967498, -0.6308934, 0.6975633, -1.2450045, 2.2347672, 2.1200867)
@@ -39,3 +42,6 @@ mesh = SubResource("PlaneMesh_uegmi")
 
 [node name="Display" parent="." unique_id=1056993632 instance=ExtResource("3_display")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6286894, -1.749056)
+
+[node name="Backdrop" type="Node3D" parent="."]
+script = ExtResource("4_backdrop")

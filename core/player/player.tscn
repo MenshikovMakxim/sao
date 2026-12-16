@@ -3,14 +3,7 @@
 [ext_resource type="Script" uid="uid://cgvddd32j4nah" path="res://core/player/vr_player.gd" id="1_4ae0v"]
 [ext_resource type="PackedScene" uid="uid://dp16oabeudt1v" path="res://components/services/planter.tscn" id="2_ptdtg"]
 [ext_resource type="Script" uid="uid://chyk8yuppe1hm" path="res://core/player/vr_hand.gd" id="2_y0177"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h2yge"]
-albedo_color = Color(1, 0, 0, 1)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_0xm2m"]
-material = SubResource("StandardMaterial3D_h2yge")
-top_radius = 0.005
-bottom_radius = 0.005
+[ext_resource type="PackedScene" path="res://components/services/plant_remote.tscn" id="3_remote"]
 
 [node name="Player" type="XROrigin3D" unique_id=1342226673]
 script = ExtResource("1_4ae0v")
@@ -28,8 +21,8 @@ script = ExtResource("2_y0177")
 target_position = Vector3(0, 0, -4.5)
 collision_mask = 6
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="XRRightController3D/RayCast3D" unique_id=1496095483]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -1)
-mesh = SubResource("CylinderMesh_0xm2m")
+[node name="Planter" parent="XRRightController3D" unique_id=1252720429 node_paths=PackedStringArray("raycast") instance=ExtResource("2_ptdtg")]
+raycast = NodePath("../RayCast3D")
 
-[node name="Planter" parent="XRRightController3D" unique_id=1252720429 instance=ExtResource("2_ptdtg")]
+[node name="PlantRemote" parent="XRRightController3D" instance=ExtResource("3_remote")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.055, -0.04)

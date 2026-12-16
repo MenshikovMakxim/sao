@@ -4,6 +4,11 @@ extends Node
 const PLANT_BASE_SCENE = preload("res://components/entities/plant_base.tscn")
 const PROJECTILE_BASE_SCENE = preload("res://components/entities/projectile_base.tscn")
 
+## Поточний рівень, параметри якого діють на всю сцену.
+var current_level: LevelData = null
+## Рівень, який треба автоматично запустити після перезавантаження сцени.
+var pending_level: LevelData = null
+
 ## Створює новий екземпляр базової рослини.
 func get_base_plant() -> PlantBase:
 	return PLANT_BASE_SCENE.instantiate() as PlantBase

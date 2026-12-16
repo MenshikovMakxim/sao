@@ -19,5 +19,6 @@ behavior_script = ExtResource("6_behavior")
 script = ExtResource("1_plant")
 id = "test_plant"
 display_name = "Тестова Рослина"
+planting_cooldown = 7.0
 visual_model = ExtResource("2_model")
 behaviors = Array[ExtResource("4_base_cfg")]([SubResource("Resource_ranged")])

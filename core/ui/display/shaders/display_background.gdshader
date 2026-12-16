@@ -12,6 +12,16 @@ uniform vec3 haze_color : source_color = vec3(0.55, 0.55, 0.34);
 uniform float horizon_y : hint_range(0.2, 0.8) = 0.54;
 uniform float sun_x : hint_range(0.0, 1.0) = 0.74;
 uniform float sun_y : hint_range(0.0, 1.0) = 0.68;
+uniform float night_amount : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 night_sky_top : source_color = vec3(0.008, 0.018, 0.07);
+uniform vec3 night_sky_mid : source_color = vec3(0.025, 0.06, 0.14);
+uniform vec3 night_sky_horizon : source_color = vec3(0.08, 0.14, 0.26);
+uniform vec3 night_field_dark : source_color = vec3(0.006, 0.012, 0.03);
+uniform vec3 night_field_mid : source_color = vec3(0.012, 0.035, 0.045);
+uniform vec3 night_field_light : source_color = vec3(0.04, 0.11, 0.08);
+uniform vec3 night_haze : source_color = vec3(0.035, 0.07, 0.12);
+uniform vec3 moon_color : source_color = vec3(0.7, 0.82, 1.0);
+uniform vec2 moon_pos = vec2(0.18, 0.76);
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -31,7 +41,7 @@ float value_noise(vec2 p) {
 }
 
 void fragment() {
-	vec2 uv = UV;
+	vec2 uv = vec2(UV.x, 1.0 - UV.y);
 	float horizon = horizon_y
 		+ sin(uv.x * 8.0 + 0.7) * 0.018
 		+ sin(uv.x * 21.0 + 2.4) * 0.007;
@@ -69,6 +79,35 @@ void fragment() {
 
 	float vignette = 1.0 - smoothstep(0.34, 0.82, length((uv - vec2(0.5, 0.52)) * vec2(1.05, 1.25)));
 	color *= mix(0.72, 1.0, vignette);
+
+	vec3 night_sky = mix(night_sky_mid, night_sky_top, smoothstep(horizon, 1.0, uv.y));
+	night_sky = mix(night_sky, night_sky_horizon, warm_band * 0.55);
+
+	float moon_distance = length((uv - moon_pos) * vec2(2.0, 1.0));
+	night_sky += moon_color * exp(-moon_distance * 12.0) * 0.16;
+	night_sky += moon_color * smoothstep(0.048, 0.0, moon_distance) * 0.72;
+
+	float star_cell = hash12(floor(uv * vec2(420.0, 240.0)));
+	float stars = step(0.9962, star_cell)
+		* smoothstep(horizon + 0.015, horizon + 0.2, uv.y);
+	float twinkle = 0.7 + 0.3 * sin(TIME * 1.7 + star_cell * 70.0);
+	night_sky += vec3(0.78, 0.86, 1.0) * stars * twinkle * 1.6;
+
+	float night_field = smoothstep(hills, hills - 0.006, uv.y);
+	vec3 night_ground = mix(night_field_mid, night_field_dark, depth * 0.6);
+	night_ground = mix(
+		night_ground,
+		night_field_light,
+		smoothstep(0.62, 0.92, rows) * 0.2
+	);
+	night_ground = mix(
+		night_ground,
+		night_haze,
+		smoothstep(0.12, 0.0, uv.y - hills) * 0.24
+	);
+	vec3 night_color = mix(night_sky, night_ground, night_field);
+	night_color *= mix(0.55, 1.0, vignette);
+	color = mix(color, night_color, night_amount);
 
 	ALBEDO = color;
 }

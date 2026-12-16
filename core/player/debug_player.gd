@@ -40,7 +40,7 @@ func _input(event):
 			if _press_display_screen():
 				return
 			# Просто смикаємо компонент за ниточку
-			planter.try_plant("test_plant")
+			planter.try_plant()
 
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:

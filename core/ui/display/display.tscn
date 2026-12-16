@@ -1,23 +1,23 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3 uid="uid://sxq2o4g41us"]
 
-[ext_resource type="Script" path="res://core/ui/display/display_screen.gd" id="1_screen"]
-[ext_resource type="Script" path="res://core/ui/display/display_diorama.gd" id="2_diorama"]
-[ext_resource type="Script" path="res://core/ui/display/display_menu.gd" id="3_menu"]
-[ext_resource type="Shader" path="res://core/ui/display/shaders/display_background.gdshader" id="4_background"]
+[ext_resource type="Script" uid="uid://bl75jxmep1rqy" path="res://core/ui/display/display_screen.gd" id="1_screen"]
+[ext_resource type="Script" uid="uid://b8lnvv2rht5aa" path="res://core/ui/display/display_diorama.gd" id="2_diorama"]
+[ext_resource type="Script" uid="uid://ccx4l3b6hhx6f" path="res://core/ui/display/display_menu.gd" id="3_menu"]
+[ext_resource type="Shader" uid="uid://52v4crmesy80" path="res://core/ui/display/shaders/display_background.gdshader" id="4_background"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bezel"]
+albedo_color = Color(0.018, 0.024, 0.021, 1)
+metallic = 0.35
+roughness = 0.42
+
+[sub_resource type="BoxMesh" id="BoxMesh_bezel"]
+size = Vector3(4.18, 2.18, 0.08)
 
 [sub_resource type="QuadMesh" id="QuadMesh_screen"]
 size = Vector2(4, 2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_screen"]
 size = Vector3(4, 2, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bezel"]
-size = Vector3(4.18, 2.18, 0.08)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bezel"]
-albedo_color = Color(0.018, 0.024, 0.021, 1)
-metallic = 0.35
-roughness = 0.42
 
 [sub_resource type="Environment" id="Environment_display"]
 background_mode = 1
@@ -27,79 +27,108 @@ ambient_light_color = Color(0.42, 0.54, 0.62, 1)
 ambient_light_energy = 0.65
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_background"]
+render_priority = 0
 shader = ExtResource("4_background")
+shader_parameter/sky_top = Color(0.018, 0.045, 0.06, 1)
+shader_parameter/sky_mid = Color(0.06, 0.16, 0.16, 1)
+shader_parameter/sky_horizon = Color(0.36, 0.42, 0.2, 1)
+shader_parameter/sun_color = Color(1, 0.68, 0.28, 1)
+shader_parameter/field_dark = Color(0.025, 0.09, 0.03, 1)
+shader_parameter/field_mid = Color(0.08, 0.24, 0.055, 1)
+shader_parameter/field_light = Color(0.2, 0.42, 0.1, 1)
+shader_parameter/haze_color = Color(0.55, 0.55, 0.34, 1)
+shader_parameter/horizon_y = 0.54
+shader_parameter/sun_x = 0.74
+shader_parameter/sun_y = 0.68
+shader_parameter/night_amount = 0.0
+shader_parameter/night_sky_top = Color(0.008, 0.018, 0.07, 1)
+shader_parameter/night_sky_mid = Color(0.025, 0.06, 0.14, 1)
+shader_parameter/night_sky_horizon = Color(0.08, 0.14, 0.26, 1)
+shader_parameter/night_field_dark = Color(0.006, 0.012, 0.03, 1)
+shader_parameter/night_field_mid = Color(0.012, 0.035, 0.045, 1)
+shader_parameter/night_field_light = Color(0.04, 0.11, 0.08, 1)
+shader_parameter/night_haze = Color(0.035, 0.07, 0.12, 1)
+shader_parameter/moon_color = Color(0.7, 0.82, 1, 1)
+shader_parameter/moon_pos = Vector2(0.18, 0.76)
 
 [sub_resource type="QuadMesh" id="QuadMesh_backdrop"]
 size = Vector2(12, 6.5)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.035, 0.105, 0.035, 1)
+
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 size = Vector2(20, 20)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
-albedo_color = Color(0.035, 0.105, 0.035, 1)
-roughness = 1.0
-
-[node name="Display" type="Node3D"]
+[node name="Display" type="Node3D" unique_id=470390643]
 script = ExtResource("1_screen")
 
-[node name="Bezel" type="MeshInstance3D" parent="."]
+[node name="Bezel" type="MeshInstance3D" parent="." unique_id=1640028905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
-cast_shadow = 0
 material_override = SubResource("StandardMaterial3D_bezel")
+cast_shadow = 0
 mesh = SubResource("BoxMesh_bezel")
 
-[node name="Screen" type="MeshInstance3D" parent="."]
+[node name="Screen" type="MeshInstance3D" parent="." unique_id=145114349]
 mesh = SubResource("QuadMesh_screen")
 
-[node name="ScreenBody" type="StaticBody3D" parent="."]
+[node name="ScreenBody" type="StaticBody3D" parent="." unique_id=2041284]
 collision_layer = 4
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ScreenBody"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ScreenBody" unique_id=939738174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.04)
 shape = SubResource("BoxShape3D_screen")
 
-[node name="SubViewport" type="SubViewport" parent="."]
-size = Vector2i(1600, 800)
+[node name="AlarmLight" type="OmniLight3D" parent="." unique_id=1592944458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.24)
+visible = false
+light_color = Color(1, 0.13, 0.08, 1)
+light_energy = 0.0
+omni_range = 3.6
+omni_attenuation = 1.25
+
+[node name="SubViewport" type="SubViewport" parent="." unique_id=756890452]
 own_world_3d = true
+size = Vector2i(1600, 800)
 render_target_update_mode = 4
 
-[node name="World" type="Node3D" parent="SubViewport"]
+[node name="World" type="Node3D" parent="SubViewport" unique_id=1375146786]
 script = ExtResource("2_diorama")
 
-[node name="Camera3D" type="Camera3D" parent="SubViewport/World"]
+[node name="Camera3D" type="Camera3D" parent="SubViewport/World" unique_id=1539899431]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.4)
 current = true
 fov = 36.0
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewport/World"]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewport/World" unique_id=1684514218]
 environment = SubResource("Environment_display")
 
-[node name="KeyLight" type="DirectionalLight3D" parent="SubViewport/World"]
-rotation = Vector3(-0.78, -0.55, 0)
+[node name="KeyLight" type="DirectionalLight3D" parent="SubViewport/World" unique_id=1741718042]
+transform = Transform3D(0.8525245, 0.36759517, -0.37158546, 0, 0.71091354, 0.7032794, 0.52268726, -0.5995629, 0.60607123, 0, 0, 0)
 light_color = Color(1, 0.9, 0.7, 1)
 light_energy = 1.5
 shadow_enabled = true
 directional_shadow_max_distance = 20.0
 
-[node name="FillLight" type="DirectionalLight3D" parent="SubViewport/World"]
-rotation = Vector3(-0.35, 2.45, 0)
+[node name="FillLight" type="DirectionalLight3D" parent="SubViewport/World" unique_id=1484674170]
+transform = Transform3D(-0.7702313, -0.21868812, 0.59909874, 0, 0.9393727, 0.3428978, -0.6377647, 0.26411062, -0.7235343, 0, 0, 0)
 light_color = Color(0.48, 0.68, 0.9, 1)
 light_energy = 0.55
 
-[node name="Backdrop" type="MeshInstance3D" parent="SubViewport/World"]
+[node name="Backdrop" type="MeshInstance3D" parent="SubViewport/World" unique_id=1675613131]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.2)
-cast_shadow = 0
 material_override = SubResource("ShaderMaterial_background")
+cast_shadow = 0
 mesh = SubResource("QuadMesh_backdrop")
 
-[node name="Ground" type="MeshInstance3D" parent="SubViewport/World"]
+[node name="Ground" type="MeshInstance3D" parent="SubViewport/World" unique_id=81903283]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.07, 0.4)
-cast_shadow = 0
 material_override = SubResource("StandardMaterial3D_ground")
+cast_shadow = 0
 mesh = SubResource("PlaneMesh_ground")
 
-[node name="Menu" type="Control" parent="SubViewport"]
+[node name="Menu" type="Control" parent="SubViewport" unique_id=1393484537]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

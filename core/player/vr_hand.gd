@@ -14,7 +14,7 @@ func _on_button_pressed(action_name: String):
 	if action_name == "trigger_click":
 		if _press_display_screen():
 			return
-		planter.try_plant("test_plant")
+		planter.try_plant()
 
 ## Повертає екран дисплея під променем контролера або null.
 func _get_display_screen() -> DisplayScreen:

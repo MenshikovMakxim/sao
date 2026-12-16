@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="LevelData" format=3]
+[gd_resource type="Resource" script_class="LevelData" format=3 uid="uid://dvan77wj61mny"]
 
-[ext_resource type="Script" path="res://core/levels/level_data.gd" id="1_level"]
+[ext_resource type="Script" uid="uid://bicmwtbiisdtp" path="res://core/levels/level_data.gd" id="1_level"]
+[ext_resource type="Resource" path="res://core/levels/level_2.tres" id="2_next"]
 
 [resource]
 script = ExtResource("1_level")
@@ -10,3 +11,4 @@ total_waves = 5
 initial_delay = 6.0
 time_between_waves = 16.0
 enemy_count_scale = 0.8
+next_level = ExtResource("2_next")
